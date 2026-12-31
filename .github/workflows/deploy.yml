@@ -18,6 +18,6 @@ jobs:
             cd ~/LinkedTeam
             git fetch origin main
             git reset --hard origin/main
-            docker-compose up -d --build
-            docker-compose exec -T web flask db upgrade
+            docker compose up -d --build
+            docker compose exec -T web flask db upgrade
             docker image prune -f
