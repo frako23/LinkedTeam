@@ -20,7 +20,8 @@ python test_db.py         # solo prueba la conexión a DATABASE_URL
 ```
 
 - Tests: `python -m pytest tests -q` (un solo test: `-k nombre`). Usan SQLite temporal y un `FLASK_APP_KEY` propio (`tests/conftest.py`), no necesitan Postgres. `pytest` no está en el `Pipfile` a propósito: tocarlo invalida el hash del `Pipfile.lock` y `pipenv install --deploy` del Dockerfile falla; instalarlo aparte. Ojo: SQLite no acepta fechas como texto, Postgres sí.
-- No hay linter ni CI. `pycodestyle.cfg` ignora E501 y E302.
+- Producción: un push a `main` lanza `.github/workflows/deploy.yml`, que entra por SSH al servidor y ejecuta `docker compose up -d --build` y `flask db upgrade` (no corre las pruebas). nginx publica la API por HTTPS en `https://app.frakodev.com/api-linkedteam/` y la pasa a `127.0.0.1:5000`; el puerto 5000 no está abierto a internet. La configuración de nginx vive en el servidor, no en este repo.
+- No hay linter. `pycodestyle.cfg` ignora E501 y E302.
 - Sin `DATABASE_URL`, la app usa SQLite en `/tmp/test.db`.
 - `pipenv run reset_db` (`docs/assets/reset_migrations.bash`) borra `migrations/` y recrea la BD `example` con el usuario `gitpod`: es del entorno Gitpod de la plantilla y no sirve para el setup local/Docker.
 - `flask insert-test-users` (`api/commands.py`) está roto: `User()` exige kwargs.
@@ -48,10 +49,10 @@ python test_db.py         # solo prueba la conexión a DATABASE_URL
 
 Actualizar esta sección a medida que se corrijan.
 
-- Sin HTTPS: el servidor de producción se expone por HTTP plano (infraestructura, no código). Falta rotar el `FLASK_APP_KEY` real de producción.
-- El primer admin ya no se puede crear por la API: hay que promover un usuario directamente en la BD (`UPDATE "user" SET role = 'admin' WHERE email = ...`).
+- Falta rotar el `FLASK_APP_KEY` real de producción.
+- El primer admin no se puede crear por la API: se crea o promueve con `create_admin.py` (en el servidor, `docker compose exec web python create_admin.py correo@ejemplo.com`; pide la contraseña por teclado).
 - `Cliente.tag` y `Courses.tag` se inicializan en `None` y `serialize()` hace `self.tag.value`; crear sin `tag` puede fallar. Además `Courses.__init__` mira `'sales_goal'` en vez de `'tag'`.
 - Los `PUT` que asignan `gerente` desde el body no validan el contenido (la etapa de `Cliente.status` sí se valida; también los de rol y estatus de usuario).
 - Eliminar un `Cliente` que tiene interacciones (`Client_Activity`) falla por la llave foránea (no hay `cascade`).
-- CORS está abierto a cualquier origen y el Dockerfile corre `flask run` (servidor de desarrollo), no gunicorn.
+- CORS está abierto a cualquier origen y el Dockerfile y `docker-compose.yml` corren `flask run` (servidor de desarrollo), no gunicorn.
 - `check_date` está desactivado; `Payment`/`Account_Information` son del modelo de suscripción abandonado y `/approvepayments` no existe.
