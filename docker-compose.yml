@@ -14,7 +14,8 @@ services:
     container_name: linkedteam_web
     command: flask run --host=0.0.0.0 --port=5000
     ports:
-      - "5000:5000"
+      # Solo local: en producción nginx publica la API por HTTPS.
+      - "127.0.0.1:5000:5000"
     environment:
       - DATABASE_URL=postgresql://admin:${POSTGRES_PASSWORD}@db:5432/linkedteam
       - FLASK_APP_KEY=${FLASK_APP_KEY:?define FLASK_APP_KEY en .env}
