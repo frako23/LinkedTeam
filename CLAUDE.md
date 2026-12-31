@@ -15,7 +15,7 @@ pipenv install            # instalar dependencias
 pipenv run start          # flask run en 0.0.0.0:3001 (usa FLASK_APP=app.py del .env)
 pipenv run migrate        # flask db migrate → nueva migración en migrations/versions/
 pipenv run upgrade        # flask db upgrade
-docker-compose up         # Postgres 13 + API en :5000 (DATABASE_URL apunta al servicio `db`)
+docker-compose up         # Postgres 13 + API en :5000 (DATABASE_URL apunta al servicio `db`); exige FLASK_APP_KEY y POSTGRES_PASSWORD en .env
 python test_db.py         # solo prueba la conexión a DATABASE_URL
 ```
 

@@ -4,7 +4,7 @@ services:
     container_name: linkedteam_db
     environment:
       POSTGRES_USER: admin
-      POSTGRES_PASSWORD: admin123
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
       POSTGRES_DB: linkedteam
     volumes:
       - postgres_data:/var/lib/postgresql/data/
@@ -16,7 +16,7 @@ services:
     ports:
       - "5000:5000"
     environment:
-      - DATABASE_URL=postgresql://admin:admin123@db:5432/linkedteam # <--- ¡Aquí está el cambio!
+      - DATABASE_URL=postgresql://admin:${POSTGRES_PASSWORD}@db:5432/linkedteam
       - FLASK_APP_KEY=${FLASK_APP_KEY:?define FLASK_APP_KEY en .env}
       - FLASK_ENV=${FLASK_ENV:-production}
       # ... otras variables de entorno
