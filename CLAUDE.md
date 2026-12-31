@@ -49,7 +49,6 @@ python test_db.py         # solo prueba la conexión a DATABASE_URL
 
 Actualizar esta sección a medida que se corrijan.
 
-- Falta rotar el `FLASK_APP_KEY` real de producción.
 - El primer admin no se puede crear por la API: se crea o promueve con `create_admin.py` (en el servidor, `docker compose exec web python create_admin.py correo@ejemplo.com`; pide la contraseña por teclado).
 - `Cliente.tag` y `Courses.tag` se inicializan en `None` y `serialize()` hace `self.tag.value`; crear sin `tag` puede fallar. Además `Courses.__init__` mira `'sales_goal'` en vez de `'tag'`.
 - Los `PUT` que asignan `gerente` desde el body no validan el contenido (la etapa de `Cliente.status` sí se valida; también los de rol y estatus de usuario).
